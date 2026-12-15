@@ -1,0 +1,53 @@
+name: teste no Mac
+on:
+  workflow_dispatch:
+  push:
+    paths: ["scripts/**", ".github/workflows/teste-mac.yml"]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: FFmpeg e Python
+        run: brew install ffmpeg python@3.12
+      - name: Instalador do zero
+        run: |
+          bash scripts/instalar.sh --checar
+          bash scripts/instalar.sh
+      - name: Video de teste (voz e imagem sinteticas)
+        run: |
+          mkdir -p "$RUNNER_TEMP/video teste"; cd "$RUNNER_TEMP/video teste"
+          say -o voz.aiff "This is a short test for the video editor. It cuts the mistakes and adds the captions."
+          ffmpeg -v error -y -f lavfi -i "testsrc2=s=1080x1920:r=30:d=7" -i voz.aiff -af "adelay=700:all=1,apad" -t 7 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -ar 48000 base.mp4
+      - name: Editar do comeco ao fim
+        run: |
+          set -eo pipefail
+          source ~/.editor-de-reels/env.sh; cd "$RUNNER_TEMP/video teste"; mkdir -p tmp entrega
+          ffmpeg -v error -y -i base.mp4 -ac 1 -ar 16000 a.wav
+          $PY "$ER/transcrever.py" a.wav palavras.json - en
+          $PY "$ER/pausas.py" a.wav palavras.json pausas.json
+          echo '[[0.5,3.0],[3.2,6.2]]' > segmentos.json
+          $PY "$ER/cortar.py" base.mp4 segmentos.json corte.mov palavras.json palavras_corte.json
+          echo '{"total_quadros":165,"cor_gigante":["#FFFFFF","#FFB48F","#FF5A1F"],"gigantes":[{"id":"t01","ini":0.3,"fim":2.0,"saida":"sobe","impacto":true,"linhas":[{"t":"edição","tam":260,"y":480,"quando":0.3,"tipo":"g"}]}],"legendas":[[2,4]],"y_legenda":[[0,1330]],"cortes_s":[2.5]}' > textos.json
+          echo '{"quadros":165,"topo_cabeca_y":540,"desvio_x":0,"tela_topo":600,"trechos":[{"ini":0,"fim":2.5,"de":1.0,"ate":1.05},{"ini":2.5,"fim":5.5,"de":1.25,"ate":1.3}]}' > camera.json
+          $PY "$ER/textos.py" textos.json palavras_corte.json motion
+          for k in tras frente; do npx --yes hyperframes@0.10.34 render "motion/$k" --format png-sequence --fps 30 --workers 1 -o "motion/${k}_png" --quiet; done
+          mascara corte.mov mascara.mov
+          $PY "$ER/camera.py" camera.json quadros.json
+          mover corte.mov quadros.json video_mov.mov
+          mover mascara.mov quadros.json mascara_mov.mov
+          bash "$ER/compor.sh" video_mov.mov mascara_mov.mov motion/tras_png motion/frente_png montado.mp4
+          $PY "$ER/som.py" corte.mov textos.json mix.wav tmp base.mp4 0.1 0.5
+          ffmpeg -v error -y -i montado.mp4 -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest entrega/final.mp4
+          folha entrega/final.mp4 folha.jpg 0.5 8 0 999
+          ffprobe -v error -show_entries "stream=codec_name,width,height,nb_frames:format=duration" -of csv=p=0 entrega/final.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultado-mac
+          path: |
+            ${{ runner.temp }}/video teste/folha.jpg
+            ${{ runner.temp }}/video teste/entrega/final.mp4
