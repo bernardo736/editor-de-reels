@@ -70,6 +70,7 @@ Mesmas etapas, estilo e aprovações. Mudam as ferramentas:
   `<casa>\venv\Scripts\python.exe -X utf8 "<skill>\scripts\windows.py" <comando>`, com `<casa>` = `%USERPROFILE%\.editor-de-reels`. Sem argumentos, ele lista os comandos.
 - **Ordem:** `base` (já converte HDR) → `wav` → `transcrever` → `pausas` → `cortar` → aprovação 1 → escrever `textos.json` e `camera.json` → `montar` → conferir `folha.jpg` → aprovação 2.
 - `montar` espera na pasta `_CLAUDE`: `base.mp4`, `corte.mov`, `palavras_corte.json`, `textos.json`, `camera.json`.
+- Escreva os arquivos `.json` com a ferramenta de escrever arquivos, em UTF-8. Nunca pelo PowerShell: ele quebra os acentos ("edição" vira "ediÃ§Ã£o").
 - A letra é a Montserrat, um pouco mais larga: deixe folga nas palavras compridas.
 - A transcrição e o recorte rodam no processador. Avise que pode demorar, principalmente em computador sem placa de vídeo.
 
