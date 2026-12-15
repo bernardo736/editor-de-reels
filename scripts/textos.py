@@ -1,7 +1,7 @@
 """textos.py <plano.json> <palavras_corte.json> <pasta_motion> : gera 2 projetos HyperFrames (tras, frente)
 plano: {total_quadros, gigantes:[{id,ini,fim,saida,linhas:[{t,tam,y,quando,tipo}]}], legendas:[[i0,i1]], y_legenda:[[ini,y]]}
 opcional: destaques:[indices de palavras] + cor_destaque:"#hex" (palavra da legenda colorida, em 800)"""
-import sys, json, os, html
+import sys, json, os, html, shutil
 pl, w = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])); out = sys.argv[3]
 cor = pl.get("cor_gigante", ["#fff", "#a9e0f0", "#7cc4dc"]); sombra = pl.get("sombra", "")  # sombra: filtro CSS, para fundo claro
 N = pl["total_quadros"]; D = (N - .5) / 30
@@ -15,6 +15,10 @@ CSS = '''*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;heigh
 CSS = CSS.replace("#fff 18%,#a9e0f0 62%,#7cc4dc 88%", f"{cor[0]} 18%,{cor[1]} 62%,{cor[2]} 88%")
 if sombra: CSS += f"\n.g,.p{{{{filter:{sombra}}}}}".replace("{{", "{").replace("}}", "}")
 if pl.get("sombra_legenda"): CSS += "\n.k{text-shadow:" + pl["sombra_legenda"] + "}"
+FONTE = os.path.join(os.environ.get("EDITOR_DE_REELS", os.path.join(os.path.expanduser("~"), ".editor-de-reels")), "fonte.ttf")
+if os.path.exists(FONTE):  # Windows nao tem Avenir Next: usa a fonte baixada na instalacao
+    CSS = '@font-face{font-family:"Reels";src:url("fonte.ttf");font-weight:100 900}\n' + CSS.replace('"Avenir Next"', '"Reels"')
+    for k in ("tras", "frente"): os.makedirs(f"{out}/{k}", exist_ok=True); shutil.copy(FONTE, f"{out}/{k}/fonte.ttf")
 def page(body, js):
     return f'''<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script><style>{CSS}</style></head><body>
@@ -32,7 +36,7 @@ for g in pl["gigantes"]:
         body += f'<div id="{i}" class="l {k}" data-layout-allow-occlusion style="top:{l["y"]}px;font-size:{l["tam"]}px;margin-left:{l.get("dx",0)}px">{chars(l["t"])}</div>'
         st = min(.028, .2 / len(l["t"]))
         js += f'E("#{i}",{l["quando"]:.3f},{st:.4f},{.34 if k=="g" else .25},{{opacity:0,y:{40 if k=="g" else 14},scale:{1.18 if k=="g" else 1},filter:"blur({14 if k=="g" else 6}px)"}});X("#{i}",{g["fim"]:.3f},"{g["saida"]}");\n'
-os.makedirs(f"{out}/tras", exist_ok=True); open(f"{out}/tras/index.html", "w").write(page(body, js))
+os.makedirs(f"{out}/tras", exist_ok=True); open(f"{out}/tras/index.html", "w", encoding="utf-8").write(page(body, js))
 FR = set("a o e é de da do em um uma que eu se no na nos até ao sua minhas onde vai ter com sou gente".split())
 body = js = ""; L = sorted(pl["legendas"])
 for n, (a, b) in enumerate(L):
@@ -49,4 +53,4 @@ for n, (a, b) in enumerate(L):
     nc = sum(len(x["w"]) for x in ws)
     js += f'E("#k{n}",{t0:.3f},{min(.014,.16/nc):.4f},.16,{{opacity:0,y:8,scale:1,filter:"blur(6px)"}});X("#k{n}",{t1:.3f},"corte");\n'
     print(f"k{n:02d} {t0:5.2f}-{t1:5.2f} {t1-t0:.2f}s  {' '.join(x['w'] for x in ws)}")
-os.makedirs(f"{out}/frente", exist_ok=True); open(f"{out}/frente/index.html", "w").write(page(body, js))
+os.makedirs(f"{out}/frente", exist_ok=True); open(f"{out}/frente/index.html", "w", encoding="utf-8").write(page(body, js))

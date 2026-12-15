@@ -1,7 +1,7 @@
 """cortar.py <base.mp4> <segmentos.json [[ini,fim],...]> <saida.mp4> <palavras.json> <palavras_corte.json>
 Corta em quadros inteiros (30 fps), fade de audio de 1 quadro nas juncoes, e leva as palavras para o tempo do corte."""
 import sys, json, subprocess, platform
-ENC = ["h264_videotoolbox", "-b:v", "25M"] if platform.system() == "Darwin" else ["libx264", "-crf", "16"]
+ENC = ["h264_videotoolbox", "-b:v", "25M"] if platform.system() == "Darwin" else ["libx264", "-crf", "14", "-pix_fmt", "yuv420p"]
 base, segf, out, pin, pout = sys.argv[1:6]
 F = 30; q = lambda t: round(t * F)
 seg = [(q(a), q(b)) for a, b in json.load(open(segf))]
