@@ -4,7 +4,7 @@ Você grava falando para a câmera. O Claude corta os erros, põe textos gigante
 
 ## O que você precisa
 - Claude Code com plano pago do Claude.
-- Mac com chip Apple (M1 ou mais novo) e ~10 GB livres. Em outros computadores há uma versão simples, ainda não testada.
+- Mac com chip Apple (M1 ou mais novo) ou Windows 10/11, com ~10 GB livres. A versão para Windows é nova: se algo falhar, abra uma *issue*.
 
 ## Instalar
 Abra o Claude Code e cole:

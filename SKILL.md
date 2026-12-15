@@ -18,7 +18,7 @@ Você edita o vídeo da pessoa do começo ao fim. Ela só aprova duas coisas: **
 - Uma tarefa pesada por vez.
 
 ## Primeira vez (sem `~/.editor-de-reels/perfil.md`)
-1. Rode `bash <skill>/scripts/instalar.sh --checar`. Explique o que falta e, com o "sim", instale e rode sem `--checar`. A transcrição baixa um modelo de ~1,6 GB no primeiro uso.
+1. **No Windows, siga a seção "Windows" no fim deste arquivo.** No Mac, rode `bash <skill>/scripts/instalar.sh --checar`. Explique o que falta e, com o "sim", instale e rode sem `--checar`. A transcrição baixa um modelo de ~1,6 GB no primeiro uso.
 2. Pergunte, numa mensagem só:
    - Tem 1 a 3 vídeos com a edição de que você gosta? (arraste para a conversa; opcional)
    - Qual é a cor da sua marca? (ou "escolha uma que combine")
@@ -27,7 +27,7 @@ Você edita o vídeo da pessoa do começo ao fim. Ela só aprova duas coisas: **
 4. Grave as respostas em `~/.editor-de-reels/perfil.md`. Sem referência, use o padrão deste arquivo.
 
 ## A cada vídeo
-Leia o perfil e rode `source ~/.editor-de-reels/env.sh` em cada comando. Se a pasta já tem `_CLAUDE/`, continue de onde parou. Se houver mais de um vídeo, pergunte qual é o principal.
+Leia o perfil. No Mac, rode `source ~/.editor-de-reels/env.sh` em cada comando. Se a pasta já tem `_CLAUDE/`, continue de onde parou. Se houver mais de um vídeo, pergunte qual é o principal.
 
 ### 1. Preparar
 - `ffprobe`: duração, resolução, HDR, áudio. Avise se for menor que 1080x1920 ou sem som.
@@ -63,5 +63,14 @@ Entregue **um arquivo**: `_CLAUDE/entrega/<nome>_final_v01.mp4`. Ajustes vêm po
 ## Aprender
 Correção que vale para outros vídeos vai para `~/.editor-de-reels/perfil.md`, depois de a pessoa confirmar. Assim ela não repete o pedido.
 
-## Outros computadores
-Os scripts de recorte e câmera usam recursos do macOS e só foram testados em Mac com chip Apple. Em Windows, Linux ou Mac Intel, diga isso antes de começar e ofereça a versão simples, ainda **não testada**: cortes, textos na frente da pessoa, legendas e som, com `faster-whisper`, `numpy` e `scipy` num venv próprio. Zoom, só com teste curto antes.
+## Windows
+Mesmas etapas, estilo e aprovações. Mudam as ferramentas:
+- **Instalar:** `powershell -ExecutionPolicy Bypass -File "<skill>\scripts\instalar.ps1" -Checar`; explique o que falta, peça o "sim", instale com os comandos `winget` que ele mostra, peça para fechar e abrir o Claude Code e rode sem `-Checar`.
+- **Não** use `env.sh`, `avconvert`, `mascara`, `mover`, `folha` nem `compor.sh`. Tudo passa por `windows.py`:
+  `<casa>\venv\Scripts\python.exe -X utf8 "<skill>\scripts\windows.py" <comando>`, com `<casa>` = `%USERPROFILE%\.editor-de-reels`. Sem argumentos, ele lista os comandos.
+- **Ordem:** `base` (já converte HDR) → `wav` → `transcrever` → `pausas` → `cortar` → aprovação 1 → escrever `textos.json` e `camera.json` → `montar` → conferir `folha.jpg` → aprovação 2.
+- `montar` espera na pasta `_CLAUDE`: `base.mp4`, `corte.mov`, `palavras_corte.json`, `textos.json`, `camera.json`.
+- A letra é a Montserrat, um pouco mais larga: deixe folga nas palavras compridas.
+- A transcrição e o recorte rodam no processador. Avise que pode demorar, principalmente em computador sem placa de vídeo.
+
+Linux e Mac Intel: `windows.py` deve funcionar com as mesmas bibliotecas, mas não foi testado. Diga isso antes de começar.
