@@ -38,7 +38,8 @@ Tempos em segundos do vídeo **já cortado**. `ER` e `PY` vêm de `~/.editor-de-
 ```
 `topo_cabeca_y`: altura do topo da cabeça na gravação. `tela_topo`: onde ela deve ficar na tela. `desvio_x`: quanto o rosto está à esquerda do centro. Confira se a borda do vídeo não aparece; com a cabeça perto do topo, aproxime `tela_topo` de `topo_cabeca_y`.
 
-## Ordem dos comandos
+## Ordem dos comandos (Mac)
+No Windows, `windows.py montar _CLAUDE <sil_ini> <sil_fim> entrega.mp4` faz tudo isto.
 ```bash
 source ~/.editor-de-reels/env.sh
 $PY "$ER/textos.py" textos.json palavras_corte.json motion
